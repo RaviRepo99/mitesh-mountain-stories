@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Shared site chrome and section pieces live in `src/components/site/`; page copy/data lists in `src/lib/site-content.ts` — keeps routes thin and copy in one place.
+- Enquiries: `submitEnquiry` (src/lib/enquiry.functions.ts) stores every submission in `public.enquiries` via the server admin client, then calls `notifyOwner`; the table has no anon access — visitors must never read submissions.
+- All wording, images and logo are original; never copy content from the reference site the layout was modelled on.
