@@ -56,6 +56,7 @@ function Index() {
           muted
           loop
           playsInline
+          preload="auto"
           poster={heroPosterDesktop}
           aria-hidden="true"
           className="absolute inset-0 -z-20 size-full object-cover object-[center_38%] motion-reduce:hidden sm:object-center"
