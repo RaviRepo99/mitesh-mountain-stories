@@ -2,10 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { PageHero } from "@/components/site/PageHero";
 import trekImg from "@/assets/card-trek.jpg";
-import { getPublicSiteContent } from "@/lib/site-content.functions";
+import { useSiteContent } from "@/components/site/use-site-content";
 
 export const Route = createFileRoute("/projects")({
-  loader: () => getPublicSiteContent(),
   head: () => ({
     meta: [
       { title: "Trek Experiences — MITESH" },
@@ -26,31 +25,25 @@ export const Route = createFileRoute("/projects")({
 });
 
 function TrekExperiences() {
-  const content = Route.useLoaderData();
+  const content = useSiteContent();
   const experiences = content.experiences;
 
   return (
     <>
-      <PageHero
-        eyebrow="The expedition journal"
-        title="On the trail,"
-        accent="in the mountains"
-        intro={content.experienceIntro}
-        image={trekImg}
-      />
+      <PageHero {...content.projects.hero} image={content.projects.hero.imageUrl || trekImg} />
       <section className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-28">
         <div className="mb-12 flex flex-col gap-4 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
-              Miles, moments, mountains
+              {content.projects.sectionEyebrow}
             </p>
             <h2 className="mt-3 text-3xl font-semibold sm:text-5xl">
-              Stories from <span className="text-gold">the Himalaya</span>
+              {content.projects.sectionTitle}{" "}
+              <span className="text-gold">{content.projects.sectionAccent}</span>
             </h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Personal field notes on the routes, people and lessons that stay with you long after the
-            descent.
+            {content.projects.sectionDescription}
           </p>
         </div>
 
@@ -97,21 +90,20 @@ function TrekExperiences() {
           <div className="grid gap-8 border border-border bg-surface p-8 sm:grid-cols-[1fr_auto] sm:items-center sm:p-12">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
-                A journal in the making
+                {content.projects.emptyEyebrow}
               </p>
               <h3 className="mt-4 max-w-2xl text-3xl font-semibold sm:text-4xl">
-                The best stories begin with a real journey.
+                {content.projects.emptyTitle}
               </h3>
               <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
-                Trek and mountaineering experiences will appear here as they are added. Until then,
-                let’s start planning your own time in the Himalaya.
+                {content.projects.emptyText}
               </p>
             </div>
             <Link
               to="/enquire"
               className="inline-flex min-h-11 items-center justify-center border border-gold px-5 text-sm font-semibold uppercase tracking-[0.12em] text-gold transition-colors hover:bg-gold hover:text-primary-foreground"
             >
-              Plan a trek
+              {content.projects.emptyLinkLabel}
             </Link>
           </div>
         )}

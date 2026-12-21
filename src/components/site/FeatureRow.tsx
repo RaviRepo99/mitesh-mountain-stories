@@ -9,6 +9,7 @@ export function FeatureRow({
   accent,
   body,
   to,
+  linkLabel = "Learn more",
   flip,
 }: {
   image: string;
@@ -17,6 +18,7 @@ export function FeatureRow({
   accent: string;
   body: string;
   to?: NonNullable<LinkProps["to"]>;
+  linkLabel?: string;
   flip?: boolean;
 }) {
   return (
@@ -36,7 +38,7 @@ export function FeatureRow({
         <p className="mt-6 text-lg leading-relaxed text-muted-foreground">{body}</p>
         {to ? (
           <div className="mt-8">
-            <ArrowLink to={to}>Learn more</ArrowLink>
+            <ArrowLink to={to}>{linkLabel}</ArrowLink>
           </div>
         ) : null}
       </div>

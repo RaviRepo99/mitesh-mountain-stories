@@ -489,8 +489,15 @@ function AdminPage() {
         ) : (
           <div className="mt-10 max-w-xl border border-border bg-surface p-6">
             <p className="text-muted-foreground">
-              Your session is signed in, but this account cannot access the inquiry inbox.
+              Your session is signed in, but admin access could not be verified. Check that this
+              account is included in the server-side ADMIN_EMAILS setting and that the server
+              Supabase configuration is valid.
             </p>
+            {message ? (
+              <p role="alert" className="mt-4 text-sm text-destructive">
+                {message}
+              </p>
+            ) : null}
             <Button type="button" variant="outline" className="mt-5" onClick={handleSignOut}>
               Sign out
             </Button>

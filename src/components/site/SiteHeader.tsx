@@ -3,11 +3,12 @@ import { Menu } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { navItems } from "@/lib/site-content";
 
+import { useSiteContent } from "./use-site-content";
 import { Logo } from "./Logo";
 
 export function SiteHeader() {
+  const { brand, navigation } = useSiteContent();
   const [open, setOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -29,13 +30,21 @@ export function SiteHeader() {
       }`}
     >
       <div className="mx-auto flex h-24 max-w-7xl items-center justify-between px-6 lg:px-10">
-        <Link to="/" aria-label="MITESH home">
-          {isScrolled ? <Logo className="h-auto w-44 sm:w-48 md:brightness-0" /> : <Logo />}
+        <Link to="/" aria-label={`${brand.logoAlt} home`}>
+          {isScrolled ? (
+            <Logo
+              src={brand.logoUrl}
+              alt={brand.logoAlt}
+              className="h-auto w-44 sm:w-48 md:brightness-0"
+            />
+          ) : (
+            <Logo src={brand.logoUrl} alt={brand.logoAlt} />
+          )}
         </Link>
         <nav className="hidden items-center gap-12 md:flex" aria-label="Main">
-          {navItems.map((item) => (
+          {navigation.map((item) => (
             <Link
-              key={item.to}
+              key={item.id}
               to={item.to}
               className={`text-[17px] font-medium transition-colors hover:text-gold ${
                 isScrolled ? "text-foreground/90 md:text-neutral-800" : "text-foreground/90"
@@ -56,9 +65,9 @@ export function SiteHeader() {
           <SheetContent side="right" className="border-border bg-background">
             <SheetTitle className="sr-only">Menu</SheetTitle>
             <nav className="mt-12 flex flex-col gap-6 px-6" aria-label="Mobile">
-              {navItems.map((item) => (
+              {navigation.map((item) => (
                 <Link
-                  key={item.to}
+                  key={item.id}
                   to={item.to}
                   onClick={() => setOpen(false)}
                   className="text-2xl font-semibold text-foreground"

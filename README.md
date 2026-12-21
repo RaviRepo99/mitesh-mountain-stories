@@ -15,8 +15,13 @@ npm run dev
 
 The private admin dashboard is available at `/admin`. Sign in with a Supabase Auth account
 whose email is listed in the server-side `ADMIN_EMAILS` allowlist (comma-separated).
-The dashboard includes the enquiry inbox and an editor for homepage copy and trek experiences.
-Experiences can be saved as drafts or published to the public Trek Experiences page.
+The dashboard includes the enquiry inbox and an editor for the homepage, About, Guiding,
+Trek Experiences, Speaking, and Enquire pages, plus navigation, footer, images, and trek stories.
+Page layouts stay fixed. Images can be changed with secure `https` image URLs. Experiences can be
+saved as drafts or published to the public Trek Experiences page.
+
+Add the exact sign-in email to `ADMIN_EMAILS` in the server environment and redeploy to grant
+admin access. Existing saved homepage and trek content is migrated when it is next loaded.
 
 The editor stores JSON content in the private Supabase Storage bucket `site-content`, created
 the first time content is saved. The server requires:

@@ -1,22 +1,22 @@
 import { Link } from "@tanstack/react-router";
 
-import { navItems } from "@/lib/site-content";
-
+import { useSiteContent } from "./use-site-content";
 import { Logo } from "./Logo";
 
 export function SiteFooter() {
+  const { brand, footer, navigation } = useSiteContent();
   return (
     <footer className="border-t border-border bg-surface">
       <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10">
         <p className="text-4xl font-semibold leading-tight sm:text-6xl">
-          Find your <span className="text-gold">next summit</span>
+          {footer.headline} <span className="text-gold">{footer.accent}</span>
         </p>
         <div className="mt-16 flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-          <Logo />
+          <Logo src={brand.logoUrl} alt={brand.logoAlt} />
           <nav className="flex flex-wrap gap-x-8 gap-y-3" aria-label="Footer">
-            {navItems.map((item) => (
+            {navigation.map((item) => (
               <Link
-                key={item.to}
+                key={item.id}
                 to={item.to}
                 className="text-sm text-muted-foreground transition-colors hover:text-gold"
               >
@@ -25,7 +25,7 @@ export function SiteFooter() {
             ))}
           </nav>
         </div>
-        <p className="mt-10 text-xs text-muted-foreground">© MITESH. All rights reserved.</p>
+        <p className="mt-10 text-xs text-muted-foreground">{footer.copyright}</p>
       </div>
     </footer>
   );

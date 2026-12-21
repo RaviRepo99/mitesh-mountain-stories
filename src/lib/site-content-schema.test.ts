@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultSiteContent, siteContentSchema } from "@/lib/site-content-schema";
+import {
+  defaultSiteContent,
+  parseStoredSiteContent,
+  siteContentSchema,
+} from "@/lib/site-content-schema";
 
 const experience = {
   id: "c727b2e2-a638-4b9e-88eb-af04080cf2c8",
@@ -48,5 +52,26 @@ describe("site content validation", () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it("migrates previously saved content and keeps the existing homepage and experiences", () => {
+    const stored = parseStoredSiteContent({
+      homeHeadline: "A saved headline",
+      homeAccent: "Mitesh",
+      homeIntro: "A saved introduction.",
+      experienceIntro: "Saved trek intro.",
+      experiences: [{ ...experience, published: true }],
+    });
+
+    expect(stored.home.headline).toBe("A saved headline");
+    expect(stored.projects.hero.intro).toBe("Saved trek intro.");
+    expect(stored.experiences).toEqual([{ ...experience, published: true }]);
+    expect(stored.about.hero.title).toBe(defaultSiteContent.about.hero.title);
+  });
+
+  it("rejects stored content that is neither current nor a supported legacy format", () => {
+    expect(() => parseStoredSiteContent({ homeHeadline: "partial" })).toThrow(
+      "Stored website content does not match a supported format.",
+    );
   });
 });

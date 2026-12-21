@@ -2,7 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdminEmail } from "@/lib/admin-auth.server";
-import { defaultSiteContent, siteContentSchema } from "@/lib/site-content-schema";
+import {
+  defaultSiteContent,
+  parseStoredSiteContent,
+  siteContentSchema,
+} from "@/lib/site-content-schema";
 
 const BUCKET_NAME = "site-content";
 const CONTENT_PATH = "website/content.json";
@@ -60,13 +64,12 @@ async function readSiteContent() {
     throw new Error("Website content is invalid. Contact the site administrator.");
   }
 
-  const result = siteContentSchema.safeParse(parsedContent);
-  if (!result.success) {
-    console.error("site content does not match the expected format", result.error.flatten());
+  try {
+    return parseStoredSiteContent(parsedContent);
+  } catch (error) {
+    console.error("site content does not match a supported format", error);
     throw new Error("Website content is invalid. Contact the site administrator.");
   }
-
-  return result.data;
 }
 
 async function ensureContentBucket() {

@@ -7,10 +7,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { enquirySchema, enquiryTypes } from "@/lib/enquiry";
 import { submitEnquiry } from "@/lib/enquiry.functions";
+import type { SiteContent } from "@/lib/site-content-schema";
 
-const labels = { guiding: "Guiding", project: "Project", speaking: "Speaking" } as const;
+type EnquiryFormCopy = SiteContent["enquire"]["form"];
 
-export function EnquiryForm() {
+export function EnquiryForm({ copy }: { copy: EnquiryFormCopy }) {
   const send = useServerFn(submitEnquiry);
   const [problem, setProblem] = useState<string | null>(null);
   const mutation = useMutation({ mutationFn: send });
@@ -18,8 +19,8 @@ export function EnquiryForm() {
   if (mutation.data?.ok) {
     return (
       <div className="border-t-2 border-gold bg-surface p-8" role="status">
-        <h2 className="text-2xl font-semibold">Thank you — your enquiry has been received.</h2>
-        <p className="mt-3 text-muted-foreground">We have received your message.</p>
+        <h2 className="text-2xl font-semibold">{copy.successTitle}</h2>
+        <p className="mt-3 text-muted-foreground">{copy.successText}</p>
       </div>
     );
   }
@@ -48,7 +49,7 @@ export function EnquiryForm() {
     <form onSubmit={onSubmit} noValidate className="grid gap-6">
       <fieldset>
         <legend className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-          Type of enquiry
+          {copy.typeLegend}
         </legend>
         <div className="mt-3 flex flex-wrap gap-3">
           {enquiryTypes.map((type, i) => (
@@ -63,18 +64,22 @@ export function EnquiryForm() {
                 defaultChecked={i === 0}
                 className="sr-only"
               />
-              {labels[type]}
+              {type === "guiding"
+                ? copy.guidingTypeLabel
+                : type === "project"
+                  ? copy.projectTypeLabel
+                  : copy.speakingTypeLabel}
             </label>
           ))}
         </div>
       </fieldset>
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="grid gap-2">
-          <Label htmlFor="enquiry-name">Name</Label>
+          <Label htmlFor="enquiry-name">{copy.nameLabel}</Label>
           <Input id="enquiry-name" name="name" autoComplete="name" maxLength={120} />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="enquiry-email">Email</Label>
+          <Label htmlFor="enquiry-email">{copy.emailLabel}</Label>
           <Input
             id="enquiry-email"
             name="email"
@@ -85,7 +90,7 @@ export function EnquiryForm() {
         </div>
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="enquiry-message">Message</Label>
+        <Label htmlFor="enquiry-message">{copy.messageLabel}</Label>
         <Textarea id="enquiry-message" name="message" rows={6} maxLength={4000} />
       </div>
       <div className="hidden" aria-hidden="true">
@@ -98,8 +103,8 @@ export function EnquiryForm() {
         <p role="alert" className="text-sm text-destructive">
           {problem ??
             (mutation.data?.ok === false && mutation.data.reason === "not-configured"
-              ? "Online enquiries are not configured yet. Please try again later or contact us directly."
-              : "Your message could not be sent. Please try again.")}
+              ? copy.notConfiguredText
+              : copy.sendErrorText)}
         </p>
       ) : null}
       <button
@@ -107,7 +112,7 @@ export function EnquiryForm() {
         disabled={mutation.isPending}
         className="justify-self-start bg-gold px-8 py-4 text-sm font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
       >
-        {mutation.isPending ? "Sending…" : "Send enquiry"}
+        {mutation.isPending ? copy.sendingLabel : copy.submitLabel}
       </button>
     </form>
   );
