@@ -38,3 +38,8 @@ automatically the first time content is saved. The server requires `SUPABASE_URL
 preview, set these in `.output/server/.dev.vars` beside Wrangler's generated config, or pass them
 with `--var`. Configure them in your deployment environment as well. Never expose the service-role
 key to the browser.
+
+For Vercel, configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the build, and
+the four server variables above for the deployment. Set `LOVABLE_API_KEY` as a server variable
+only if owner email alerts are needed. Redeploy after changing environment variables; never commit
+`.env` or put the service-role key in a `VITE_` variable.

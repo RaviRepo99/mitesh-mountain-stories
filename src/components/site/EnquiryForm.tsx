@@ -18,8 +18,12 @@ export function EnquiryForm() {
   if (mutation.data?.ok) {
     return (
       <div className="border-t-2 border-gold bg-surface p-8" role="status">
-        <h2 className="text-2xl font-semibold">Thank you — your enquiry has been sent.</h2>
-        <p className="mt-3 text-muted-foreground">We have received your message.</p>
+        <h2 className="text-2xl font-semibold">Thank you — your enquiry has been received.</h2>
+        <p className="mt-3 text-muted-foreground">
+          {mutation.data.notificationStatus === "failed"
+            ? "Your message is saved, but our email alert could not be sent. Our team can still see your enquiry."
+            : "We have received your message."}
+        </p>
       </div>
     );
   }
@@ -75,7 +79,13 @@ export function EnquiryForm() {
         </div>
         <div className="grid gap-2">
           <Label htmlFor="enquiry-email">Email</Label>
-          <Input id="enquiry-email" name="email" type="email" autoComplete="email" maxLength={200} />
+          <Input
+            id="enquiry-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            maxLength={200}
+          />
         </div>
       </div>
       <div className="grid gap-2">
@@ -90,7 +100,10 @@ export function EnquiryForm() {
       </div>
       {problem || failed ? (
         <p role="alert" className="text-sm text-destructive">
-          {problem ?? "Your message could not be sent. Please try again."}
+          {problem ??
+            (mutation.data?.ok === false && mutation.data.reason === "not-configured"
+              ? "Online enquiries are not configured yet. Please try again later or contact us directly."
+              : "Your message could not be sent. Please try again.")}
         </p>
       ) : null}
       <button

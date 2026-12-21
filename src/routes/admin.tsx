@@ -9,9 +9,14 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { listAdminEnquiries } from "@/lib/admin.functions";
+import { isSupabaseBrowserConfigured } from "@/lib/supabase-client-config";
 
 type Enquiry = Tables<"enquiries">;
 type EnquiryFilter = "all" | "guiding" | "project" | "speaking";
+const supabaseBrowserConfigured = isSupabaseBrowserConfigured(
+  import.meta.env["VITE_SUPABASE_URL"],
+  import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"],
+);
 
 const enquiryLabels: Record<string, string> = {
   guiding: "Guiding",
@@ -43,7 +48,7 @@ function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [hasSession, setHasSession] = useState(false);
-  const [sessionReady, setSessionReady] = useState(false);
+  const [sessionReady, setSessionReady] = useState(!supabaseBrowserConfigured);
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
@@ -54,6 +59,8 @@ function AdminPage() {
   const [activeTab, setActiveTab] = useState<"content" | "enquiries">("content");
 
   useEffect(() => {
+    if (!supabaseBrowserConfigured) return;
+
     let active = true;
     const {
       data: { subscription },
@@ -155,6 +162,25 @@ function AdminPage() {
     } catch (error) {
       setMessage(getErrorMessage(error));
     }
+  }
+
+  if (!supabaseBrowserConfigured) {
+    return (
+      <section className="min-h-screen px-5 pb-20 pt-36 sm:px-8">
+        <div className="mx-auto max-w-3xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+            Private studio
+          </p>
+          <h1 className="mt-4 text-4xl font-semibold sm:text-5xl">Admin setup required</h1>
+          <p className="mt-4 leading-relaxed text-muted-foreground">
+            Supabase isn’t configured for this deployment. Add VITE_SUPABASE_URL and
+            VITE_SUPABASE_PUBLISHABLE_KEY in Vercel, plus SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY,
+            SUPABASE_SERVICE_ROLE_KEY, and ADMIN_EMAILS as server environment variables, then
+            redeploy. Keep the service-role key server-only.
+          </p>
+        </div>
+      </section>
+    );
   }
 
   if (!sessionReady) {
