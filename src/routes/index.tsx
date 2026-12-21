@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 
 import guideImg from "@/assets/feature-guide.jpg";
@@ -36,6 +37,49 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const content = Route.useLoaderData();
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const [showVideoPlayButton, setShowVideoPlayButton] = useState(false);
+
+  const playHeroVideo = useCallback(async () => {
+    const video = heroVideoRef.current;
+    if (!video || !video.paused) return;
+
+    try {
+      await video.play();
+      setShowVideoPlayButton(false);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      if (error instanceof DOMException && error.name === "NotAllowedError") {
+        setShowVideoPlayButton(true);
+        return;
+      }
+
+      console.error("Homepage hero video playback failed", error);
+      setShowVideoPlayButton(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    const resumePlayback = () => {
+      if (document.visibilityState === "visible" && video.paused) {
+        void playHeroVideo();
+      }
+    };
+
+    resumePlayback();
+    video.addEventListener("canplay", resumePlayback);
+    document.addEventListener("visibilitychange", resumePlayback);
+    window.addEventListener("pageshow", resumePlayback);
+
+    return () => {
+      video.removeEventListener("canplay", resumePlayback);
+      document.removeEventListener("visibilitychange", resumePlayback);
+      window.removeEventListener("pageshow", resumePlayback);
+    };
+  }, [playHeroVideo]);
 
   return (
     <>
@@ -52,6 +96,7 @@ function Index() {
           />
         </picture>
         <video
+          ref={heroVideoRef}
           autoPlay
           muted
           loop
@@ -64,6 +109,15 @@ function Index() {
           <source src={heroVideoMobile} type="video/mp4" media="(max-width: 639px)" />
           <source src={heroVideoDesktop} type="video/mp4" />
         </video>
+        {showVideoPlayButton ? (
+          <button
+            type="button"
+            onClick={() => void playHeroVideo()}
+            className="absolute bottom-6 right-6 z-10 rounded-full border border-white/60 bg-black/50 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white backdrop-blur"
+          >
+            Tap to play video
+          </button>
+        ) : null}
         <div className="absolute inset-0 -z-10 bg-linear-to-b from-background/45 via-transparent to-transparent" />
         <div className="absolute inset-0 -z-10 bg-linear-to-r from-background/40 via-background/10 to-transparent" />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-background/60 via-background/15 to-transparent" />
