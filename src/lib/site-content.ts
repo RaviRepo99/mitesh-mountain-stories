@@ -9,7 +9,7 @@ import icefallImg from "@/assets/feature-icefall.jpg";
 export const navItems = [
   { label: "About", to: "/about" },
   { label: "Guiding", to: "/guiding" },
-  { label: "Projects", to: "/projects" },
+  { label: "Trek Experiences", to: "/projects" },
   { label: "Speaking", to: "/speaking" },
   { label: "Enquire", to: "/enquire" },
 ] as const;

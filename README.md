@@ -24,3 +24,17 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Admin dashboard
+
+The private admin dashboard is available at `/admin`. Sign in with a Supabase Auth account whose
+email is included in the server-side `ADMIN_EMAILS` allowlist (comma-separated). The dashboard
+includes the enquiry inbox and a website editor for homepage copy and trek experiences. Experiences
+can be saved as drafts or published to the public Trek Experiences page.
+
+The editor stores its JSON content in the private Supabase Storage bucket `site-content`, created
+automatically the first time content is saved. The server requires `SUPABASE_URL`,
+`SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `ADMIN_EMAILS`. For local Wrangler
+preview, set these in `.output/server/.dev.vars` beside Wrangler's generated config, or pass them
+with `--var`. Configure them in your deployment environment as well. Never expose the service-role
+key to the browser.

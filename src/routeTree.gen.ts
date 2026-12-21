@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as EnquireRouteImport } from './routes/enquire'
 import { Route as GuidingRouteImport } from './routes/guiding'
 import { Route as ProjectsRouteImport } from './routes/projects'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnquireRoute = EnquireRouteImport.update({
@@ -50,6 +56,7 @@ const SpeakingRoute = SpeakingRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/enquire': typeof EnquireRoute
   '/guiding': typeof GuidingRoute
   '/projects': typeof ProjectsRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/enquire': typeof EnquireRoute
   '/guiding': typeof GuidingRoute
   '/projects': typeof ProjectsRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/enquire': typeof EnquireRoute
   '/guiding': typeof GuidingRoute
   '/projects': typeof ProjectsRoute
@@ -75,13 +84,27 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/about' | '/enquire' | '/guiding' | '/projects' | '/speaking'
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/enquire'
+    | '/guiding'
+    | '/projects'
+    | '/speaking'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/enquire' | '/guiding' | '/projects' | '/speaking'
+  to:
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/enquire'
+    | '/guiding'
+    | '/projects'
+    | '/speaking'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/admin'
     | '/enquire'
     | '/guiding'
     | '/projects'
@@ -91,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRoute
   EnquireRoute: typeof EnquireRoute
   GuidingRoute: typeof GuidingRoute
   ProjectsRoute: typeof ProjectsRoute
@@ -111,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/enquire': {
@@ -147,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AdminRoute: AdminRoute,
   EnquireRoute: EnquireRoute,
   GuidingRoute: GuidingRoute,
   ProjectsRoute: ProjectsRoute,

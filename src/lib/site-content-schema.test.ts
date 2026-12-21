@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+
+import { defaultSiteContent, siteContentSchema } from "@/lib/site-content-schema";
+
+const experience = {
+  id: "c727b2e2-a638-4b9e-88eb-af04080cf2c8",
+  title: "Annapurna trail",
+  location: "Annapurna, Nepal",
+  period: "",
+  altitude: "",
+  duration: "",
+  difficulty: "",
+  summary: "A first-hand trek story.",
+  story: "A story from the trail.",
+  imageUrl: "",
+  imageAlt: "",
+  published: false,
+};
+
+describe("site content validation", () => {
+  it("accepts the default website content and secure image URLs", () => {
+    const result = siteContentSchema.safeParse({
+      ...defaultSiteContent,
+      experiences: [{ ...experience, imageUrl: "https://images.example.com/trek.jpg" }],
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects insecure and credential-bearing image URLs", () => {
+    for (const imageUrl of [
+      "http://images.example.com/trek.jpg",
+      "https://user:password@images.example.com/trek.jpg",
+    ]) {
+      const result = siteContentSchema.safeParse({
+        ...defaultSiteContent,
+        experiences: [{ ...experience, imageUrl }],
+      });
+
+      expect(result.success).toBe(false);
+    }
+  });
+
+  it("requires a real story and an explicit publish state", () => {
+    const result = siteContentSchema.safeParse({
+      ...defaultSiteContent,
+      experiences: [{ ...experience, story: "", published: "true" }],
+    });
+
+    expect(result.success).toBe(false);
+  });
+});
