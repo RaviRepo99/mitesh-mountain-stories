@@ -17,6 +17,7 @@ const supabaseBrowserConfigured = isSupabaseBrowserConfigured(
   import.meta.env["VITE_SUPABASE_URL"],
   import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"],
 );
+const passwordResetRedirectUrl = "https://kkkkk-xi.vercel.app/admin";
 
 const enquiryLabels: Record<string, string> = {
   guiding: "Guiding",
@@ -47,11 +48,15 @@ function AdminPage() {
   const fetchEnquiries = useServerFn(listAdminEnquiries);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [hasSession, setHasSession] = useState(false);
   const [sessionReady, setSessionReady] = useState(!supabaseBrowserConfigured);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isRequestingReset, setIsRequestingReset] = useState(false);
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [search, setSearch] = useState("");
@@ -67,6 +72,7 @@ function AdminPage() {
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
       setHasSession(Boolean(session));
+      if (event === "PASSWORD_RECOVERY") setIsPasswordRecovery(true);
       if (!session || event === "SIGNED_IN") {
         setIsAuthorized(false);
         setEnquiries([]);
@@ -155,6 +161,52 @@ function AdminPage() {
     }
   }
 
+  async function handleRequestPasswordReset() {
+    setMessage(null);
+    setIsRequestingReset(true);
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: passwordResetRedirectUrl,
+      });
+      if (error) {
+        setMessage(error.message);
+        return;
+      }
+      setMessage("If an account exists for that email, a password reset link is on its way.");
+    } catch (error) {
+      setMessage(getErrorMessage(error));
+    } finally {
+      setIsRequestingReset(false);
+    }
+  }
+
+  async function handleUpdatePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage(null);
+    setIsUpdatingPassword(true);
+
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        setMessage(error.message);
+        return;
+      }
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) {
+        setMessage(`Password updated, but sign-out failed: ${signOutError.message}`);
+        return;
+      }
+      setIsPasswordRecovery(false);
+      setNewPassword("");
+      setMessage("Password updated. Sign in with your new password.");
+    } catch (error) {
+      setMessage(getErrorMessage(error));
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  }
+
   async function handleSignOut() {
     try {
       const { error } = await supabase.auth.signOut();
@@ -187,6 +239,44 @@ function AdminPage() {
     return (
       <section className="min-h-screen px-5 pb-20 pt-36 sm:px-8" aria-live="polite">
         <p className="mx-auto max-w-6xl text-muted-foreground">Checking admin session…</p>
+      </section>
+    );
+  }
+
+  if (isPasswordRecovery && hasSession) {
+    return (
+      <section className="min-h-screen px-5 pb-20 pt-36 sm:px-8">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+            Private studio
+          </p>
+          <h1 className="mt-4 text-4xl font-semibold sm:text-5xl">Set a new password</h1>
+          <form
+            onSubmit={handleUpdatePassword}
+            className="mt-10 grid max-w-md gap-5 border border-border bg-surface p-6 sm:p-8"
+          >
+            <div className="grid gap-2">
+              <Label htmlFor="admin-new-password">New password</Label>
+              <Input
+                id="admin-new-password"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.currentTarget.value)}
+              />
+            </div>
+            {message ? (
+              <p role="alert" className="text-sm text-destructive">
+                {message}
+              </p>
+            ) : null}
+            <Button type="submit" disabled={isUpdatingPassword}>
+              {isUpdatingPassword ? "Updating password…" : "Update password"}
+            </Button>
+          </form>
+        </div>
       </section>
     );
   }
@@ -236,6 +326,14 @@ function AdminPage() {
             ) : null}
             <Button type="submit" disabled={isSigningIn}>
               {isSigningIn ? "Signing in…" : "Sign in"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isRequestingReset || !email.trim()}
+              onClick={handleRequestPasswordReset}
+            >
+              {isRequestingReset ? "Sending reset link…" : "Forgot password? Send a reset link"}
             </Button>
           </form>
         </div>

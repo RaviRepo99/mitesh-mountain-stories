@@ -36,5 +36,8 @@ For Vercel, configure the browser variables as build environment variables and t
 variables as runtime environment variables, then redeploy after changing them. For local
 development, put the same values in an ignored `.env.local` file.
 
+Password reset emails return to `/admin`; allow `https://kkkkk-xi.vercel.app/admin` in
+Supabase Auth's URL Configuration redirect allow list (and your local admin URL for development).
+
 If you use Drizzle Kit to manage the database schema, set `SUPABASE_DB_URL` to the Supabase
 Postgres connection string before running migrations.
