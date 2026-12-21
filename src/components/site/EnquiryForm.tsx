@@ -19,11 +19,7 @@ export function EnquiryForm() {
     return (
       <div className="border-t-2 border-gold bg-surface p-8" role="status">
         <h2 className="text-2xl font-semibold">Thank you — your enquiry has been received.</h2>
-        <p className="mt-3 text-muted-foreground">
-          {mutation.data.notificationStatus === "failed"
-            ? "Your message is saved, but our email alert could not be sent. Our team can still see your enquiry."
-            : "We have received your message."}
-        </p>
+        <p className="mt-3 text-muted-foreground">We have received your message.</p>
       </div>
     );
   }

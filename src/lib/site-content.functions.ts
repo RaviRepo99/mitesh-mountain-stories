@@ -143,7 +143,7 @@ export const getAdminSiteContent = createServerFn({ method: "GET" })
     assertAdminEmail(context.claims.email);
     if (!hasStorageConfiguration()) {
       throw new Error(
-        "Website editing is not configured. Connect Supabase Storage in Lovable Cloud.",
+        "Website editing is not configured. Set the Supabase server environment variables.",
       );
     }
     return readSiteContent();
@@ -156,7 +156,7 @@ export const saveAdminSiteContent = createServerFn({ method: "POST" })
     assertAdminEmail(context.claims.email);
     if (!hasStorageConfiguration()) {
       throw new Error(
-        "Website editing is not configured. Connect Supabase Storage in Lovable Cloud.",
+        "Website editing is not configured. Set the Supabase server environment variables.",
       );
     }
     return writeSiteContent(data);

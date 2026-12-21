@@ -8,10 +8,9 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteFooter } from "../components/site/SiteFooter";
 import { SiteHeader } from "../components/site/SiteHeader";
 
@@ -40,9 +39,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -84,10 +80,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "MITESH — Himalayan expeditions" },
-      { name: "description", content: "Private guiding and high-altitude expeditions in the Himalaya with MITESH." },
+      {
+        name: "description",
+        content: "Private guiding and high-altitude expeditions in the Himalaya with MITESH.",
+      },
       { name: "author", content: "MITESH" },
       { property: "og:title", content: "MITESH — Himalayan expeditions" },
-      { property: "og:description", content: "Private guiding and high-altitude expeditions in the Himalaya with MITESH." },
+      {
+        property: "og:description",
+        content: "Private guiding and high-altitude expeditions in the Himalaya with MITESH.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
